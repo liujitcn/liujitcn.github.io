@@ -42,6 +42,14 @@ export const featured = [
     ],
     demo: liveDemo('https://ledger.liujit.cn/uni-app', 'demo.ledger'),
     source: 'https://github.com/liujitcn/kratos-nest-ledger'
+  },
+  {
+    num: '05', kind: 'EDUCATION', name: 'Kratos Edu', code: 'kratos-edu', descKey: 'p.edu',
+    tags: [
+      { text: 'Go', g: true }, { text: 'Kratos', g: true }, { text: 'Vue' },
+      { text: 'uni-app' }, { text: 'Taro' }
+    ],
+    source: 'https://github.com/liujitcn/kratos-edu'
   }
 ]
 
@@ -54,4 +62,4 @@ export const libs = [
   { name: 'weixin-mp', langKey: 'lib.mp.lang', descKey: 'lib.mp', url: 'https://github.com/liujitcn/weixin-mp' }
 ]
 
-export const demos = featured.map(project => project.demo)
+export const demos = featured.map(project => project.demo).filter(Boolean)

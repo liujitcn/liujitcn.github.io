@@ -24,7 +24,7 @@ import { featured } from '../data/site.js'
           </div>
         </div>
         <div class="flinks">
-          <a class="flink" :href="p.demo.url" target="_blank" rel="noopener"><span><span>{{ t('link.demo') }}</span><small>{{ p.demo.host }}</small></span><span class="arr">↗</span></a>
+          <a v-if="p.demo" class="flink" :href="p.demo.url" target="_blank" rel="noopener"><span><span>{{ t('link.demo') }}</span><small>{{ p.demo.host }}</small></span><span class="arr">↗</span></a>
           <a class="flink" :href="p.source" target="_blank" rel="noopener"><span><span>{{ t('link.source') }}</span><small>github.com</small></span><span class="arr">↗</span></a>
         </div>
       </article>
