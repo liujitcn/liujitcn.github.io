@@ -13,15 +13,15 @@ npm run preview    # 预览构建产物
 
 ## GitHub Pages 部署
 
-仓库名 `liujitcn.github.io` 是 GitHub Pages 用户站的专用命名。推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动执行 `npm ci && npm run build` 并部署到 Pages。
+仓库名 `liujitcn.github.io` 是 GitHub Pages 用户站的专用命名。推送 `vX.Y.Z` 格式的正式 Git 标签后，`.github/workflows/deploy.yml` 会自动执行 `npm ci && npm run build` 并部署到 Pages。
 
-首次使用需在仓库 **Settings → Pages → Build and deployment** 中把 Source 设为 **GitHub Actions**。
+仓库 **Settings → Pages → Build and deployment** 的 Source 使用 **GitHub Actions**。`github-pages` 环境的部署规则允许 **Tag** 类型的 `v*`。
 
 ## Kubernetes 部署
 
 Kubernetes 中的 `liujit-landing` 从镜像读取网页文件。推送 `vX.Y.Z` 格式的 Git 标签后，`.github/workflows/kubernetes-image.yml` 会把 Vite 构建产物打包到 Nginx 镜像，并发布到 `swr.cn-north-4.myhuaweicloud.com/liujitcn/liujit-landing:X.Y.Z`。发布任务使用仓库中配置的 `SWR_USERNAME` 和 `SWR_PASSWORD`。
 
-日常修改仍推送到 `main`，GitHub Pages 照常更新。需要发布到 Kubernetes 时，对已推送的提交创建并推送一个新的补丁标签。
+日常修改推送到 `main`。需要发布时，对已推送的提交创建并推送一个新的补丁标签。Pages 部署和 Kubernetes 镜像构建会分别启动。
 
 ```bash
 git tag -a v0.0.4 -m "发布 liujit-landing 0.0.4"
