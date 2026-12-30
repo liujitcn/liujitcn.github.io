@@ -1,0 +1,61 @@
+name: 发布 Kubernetes 镜像
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kubernetes-image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SWR_REGISTRY: swr.cn-north-4.myhuaweicloud.com
+  IMAGE_REPOSITORY: liujitcn/kratos/liujit-landing
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 校验正式版本标签
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo '::error::Git 标签必须使用 vX.Y.Z 格式'
+            exit 1
+          fi
+          echo "IMAGE=$SWR_REGISTRY/$IMAGE_REPOSITORY:${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: 登录华为云 SWR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.SWR_REGISTRY }}
+          username: ${{ secrets.SWR_USERNAME }}
+          password: ${{ secrets.SWR_PASSWORD }}
+
+      - name: 构建并推送镜像
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --provenance=false --output 'type=image,oci-mediatypes=false,push=true' \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE" .
+
+      - name: 验证镜像包含两个架构
+        run: |
+          docker buildx imagetools inspect --raw "$IMAGE" |
+            jq -e '[.manifests[].platform | select(.os == "linux") | .architecture]
+              | index("amd64") != null and index("arm64") != null'
