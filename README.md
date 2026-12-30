@@ -19,13 +19,13 @@ npm run preview    # 预览构建产物
 
 ## Kubernetes 部署
 
-Kubernetes 中的 `liujit-landing` 从镜像读取网页文件。推送 `vX.Y.Z` 格式的 Git 标签后，`.github/workflows/kubernetes-image.yml` 会把 Vite 构建产物打包到 Nginx 镜像，并发布到 `swr.cn-north-4.myhuaweicloud.com/liujitcn/kratos/liujit-landing:X.Y.Z`。发布任务使用仓库中配置的 `SWR_USERNAME` 和 `SWR_PASSWORD`。
+Kubernetes 中的 `liujit-landing` 从镜像读取网页文件。推送 `vX.Y.Z` 格式的 Git 标签后，`.github/workflows/kubernetes-image.yml` 会把 Vite 构建产物打包到 Nginx 镜像，并发布到 `swr.cn-north-4.myhuaweicloud.com/liujitcn/liujit-landing:X.Y.Z`。发布任务使用仓库中配置的 `SWR_USERNAME` 和 `SWR_PASSWORD`。
 
 日常修改仍推送到 `main`，GitHub Pages 照常更新。需要发布到 Kubernetes 时，对已推送的提交创建并推送一个新的补丁标签。
 
 ```bash
-git tag -a v0.0.3 -m "发布 liujit-landing 0.0.3"
-git push origin refs/tags/v0.0.3
+git tag -a v0.0.4 -m "发布 liujit-landing 0.0.4"
+git push origin refs/tags/v0.0.4
 ```
 
 首次部署新镜像时，保留 Nginx 配置，移除覆盖镜像网页目录的旧 HTML ConfigMap 挂载，然后在 kratos-kube 的「部署实例 → 自动升级」中选择 `liujit-landing` 的 `nginx` 容器。后续补丁镜像通过镜像仓库检查后由平台执行滚动更新。

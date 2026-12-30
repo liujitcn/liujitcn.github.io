@@ -13,7 +13,7 @@ concurrency:
 
 env:
   SWR_REGISTRY: swr.cn-north-4.myhuaweicloud.com
-  IMAGE_REPOSITORY: liujitcn/kratos/liujit-landing
+  IMAGE_REPOSITORY: liujitcn/liujit-landing
 
 jobs:
   image:
